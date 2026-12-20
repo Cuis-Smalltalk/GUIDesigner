@@ -8,29 +8,20 @@ jobs:
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Cuis Smalltalk
-        uses: actions/checkout@v7
-        with:
-          repository: Cuis-Smalltalk/Cuis-Smalltalk-Dev
       - name: Checkout GUI Designer
         uses: actions/checkout@v7
-        with:
-          path: gui-designer
-      # Setup Cuis Smalltalk
-      - name: Install Cuis Smalltalk VM
-        run: .ContinuousIntegrationScripts/installVm.sh
-      - name: Update Cuis Smalltalk
-        run: .ContinuousIntegrationScripts/installUpdates.sh
+      - name: Setup Cuis Smalltalk
+        uses: Cuis-Smalltalk/setup-cuis@v1
       # Setup GUI Designer
       - name: Download packages required by GUI Designer
-        run: ./gui-designer/bin/downloadPackages.sh Packages --exclude-development
+        run: ./bin/downloadPackages.sh "$CUIS_DIRECTORY/Packages" --exclude-development
       # Run tests
       - name: Copy Tools-ConsoleTestRunner package
-        run: cp gui-designer/.github/workflows/Tools-ConsoleTestRunner.pck.st Packages
+        run: cp .github/workflows/Tools-ConsoleTestRunner.pck.st "$CUIS_DIRECTORY/Packages"
       - name: Run tests
         run: |
-          .ContinuousIntegrationScripts/runCuis.sh \
-            -s "$GITHUB_WORKSPACE/gui-designer/bin/requireFeatures.st" GUIDesigner-Test Tools-ConsoleTestRunner \
+          cuis \
+            -s "$GITHUB_WORKSPACE/bin/requireFeatures.st" GUIDesigner-Test Tools-ConsoleTestRunner \
             -d 'ConsoleTestRunner new runTestSuite: GUIDesignerDevSupport allTestsAndChecksSuite'
 
   RunDevelopmentTests:
@@ -38,29 +29,20 @@ jobs:
     timeout-minutes: 5
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout Cuis Smalltalk
-        uses: actions/checkout@v7
-        with:
-          repository: Cuis-Smalltalk/Cuis-Smalltalk-Dev
       - name: Checkout GUI Designer
         uses: actions/checkout@v7
-        with:
-          path: gui-designer
-      # Setup Cuis Smalltalk
-      - name: Install Cuis Smalltalk VM
-        run: .ContinuousIntegrationScripts/installVm.sh
-      - name: Update Cuis Smalltalk
-        run: .ContinuousIntegrationScripts/installUpdates.sh
+      - name: Setup Cuis Smalltalk
+        uses: Cuis-Smalltalk/setup-cuis@v1
       # Setup GUI Designer
       - name: Download packages required by GUI Designer
-        run: ./gui-designer/bin/downloadPackages.sh Packages
+        run: ./bin/downloadPackages.sh "$CUIS_DIRECTORY/Packages"
       # Run tests
       - name: Copy Tools-ConsoleTestRunner package
-        run: cp gui-designer/.github/workflows/Tools-ConsoleTestRunner.pck.st Packages
+        run: cp .github/workflows/Tools-ConsoleTestRunner.pck.st "$CUIS_DIRECTORY/Packages"
       - name: Run tests
         run: |
-          .ContinuousIntegrationScripts/runCuis.sh \
-            -s "$GITHUB_WORKSPACE/gui-designer/bin/requireFeatures.st" GUIDesigner-Development Tools-ConsoleTestRunner \
+          cuis \
+            -s "$GITHUB_WORKSPACE/bin/requireFeatures.st" GUIDesigner-Development Tools-ConsoleTestRunner \
             -d 'ConsoleTestRunner new runTestSuite: GUIDesignerDevSupport allTestsAndChecksSuite'
 
   ReleaseDevelopmentVersion:
@@ -70,27 +52,18 @@ jobs:
     if: github.ref == 'refs/heads/main'
     needs: [RunTests, RunDevelopmentTests]
     steps:
-      - name: Checkout Cuis Smalltalk
-        uses: actions/checkout@v7
-        with:
-          repository: Cuis-Smalltalk/Cuis-Smalltalk-Dev
       - name: Checkout GUI Designer
         uses: actions/checkout@v7
-        with:
-          path: gui-designer
-      # Setup Cuis Smalltalk
-      - name: Install Cuis Smalltalk VM
-        run: .ContinuousIntegrationScripts/installVm.sh
-      - name: Update Cuis Smalltalk
-        run: .ContinuousIntegrationScripts/installUpdates.sh
+      - name: Setup Cuis Smalltalk
+        uses: Cuis-Smalltalk/setup-cuis@v1
       # Setup GUI Designer
       - name: Download packages required by GUI Designer
-        run: ./gui-designer/bin/downloadPackages.sh Packages
+        run: ./bin/downloadPackages.sh "$CUIS_DIRECTORY/Packages"
       # Release Packages
       - name: Prepare packages for release
         run: |
-          .ContinuousIntegrationScripts/runCuis.sh \
-            -s "$GITHUB_WORKSPACE/gui-designer/bin/requireFeatures.st" GUIDesigner-Development \
+          cuis \
+            -s "$GITHUB_WORKSPACE/bin/requireFeatures.st" GUIDesigner-Development \
             -d "GUIDesignerReleaseProcess releaseAllPackages"
       - name: Publish Development release packages
         uses: andelf/nightly-release@main
@@ -101,4 +74,4 @@ jobs:
           name: 'Development'
           prerelease: true
           body: 'This development release is automatically updated every time a commit is pushed to the main branch and all tests pass.'
-          files: gui-designer/GUIDesigner*.pck.st
+          files: GUIDesigner*.pck.st
