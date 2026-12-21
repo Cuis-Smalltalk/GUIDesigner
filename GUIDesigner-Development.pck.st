@@ -32,7 +32,7 @@ GUIDesignerReleaseProcess class
 	instanceVariableNames: ''!
 
 
-!GUIDesignerDevTaskBar commentStamp: '<historical>' prior: 0!
+!GUIDesignerDevTaskBar commentStamp: '<historical>'!
 To initialize run: GUIDesignerDevSupport initialize
 
 To unload run: GUIDesignerDevSupport unload!

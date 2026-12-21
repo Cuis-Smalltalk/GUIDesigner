@@ -1308,7 +1308,7 @@ UndoAndRedoTest class
 	instanceVariableNames: ''!
 
 
-!GUIDesignerDevSupport commentStamp: '<historical>' prior: 0!
+!GUIDesignerDevSupport commentStamp: '<historical>'!
 To initialize run: GUIDesignerDevSupport initialize
 
 To unload run: GUIDesignerDevSupport unload!
